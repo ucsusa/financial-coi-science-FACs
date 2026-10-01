@@ -2,7 +2,7 @@ ReadMe for PubMed Screening Step to Identify Financial COIs in Science
 FACs
 ================
 
-Last updated: 09/30/2026
+Last updated: 10/1/2026
 
 For this project, we employed a three-step process to assess members for
 financial conflicts of interest (COI) among members of science/technical
