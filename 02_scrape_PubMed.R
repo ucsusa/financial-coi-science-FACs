@@ -1,3 +1,6 @@
+# load configuration settings
+source("config.R")
+
 ## import libraries
 library(tidyverse)
 library(easyPubMed)
@@ -7,7 +10,7 @@ library(keyring)
 ### extracting metadata for all publications within our data collection interval (post- August 1, 2022)
 ### and storing the results in a new DataFrame
 
-members_df_PUBMED <- tibble()
+members_df_pubmed <- tibble()
 for (i in 1:nrow(member_names_df))
 {
   slctd_proc_data <- tibble()
@@ -18,14 +21,12 @@ for (i in 1:nrow(member_names_df))
     try({
       
       ## query PubMed for each member's name
-      setTimeLimit(elapsed = 4.9)
       query <- paste(member$last_name, ",", name, "[AU]")
       
       print(paste("system has begun querying", query)) # 1st checkpoint
       res1 <- epm_query(query_string = query,
                         verbose = FALSE,
-                        api_key = key_get("API-KEY")) # *
-      setTimeLimit(elapsed = Inf)
+                        api_key = key_get("API-KEY"))
       Sys.sleep(4)
       
       ## extract PMIDs all results
@@ -45,7 +46,7 @@ for (i in 1:nrow(member_names_df))
         print(paste("system has begun querying", pmids)) # 4th checkpoint
         res2 <- epm_query_by_pmid(pmids = pmids,
                                   verbose = FALSE,
-                                  api_key = key_get("API-KEY")) # *
+                                  api_key = key_get("API-KEY"))
         
         print(paste("system has begun retrieving data for", pmids)) # 5th checkpoint
         res2 <- epm_fetch(res2)
@@ -89,9 +90,9 @@ for (i in 1:nrow(member_names_df))
             date = date,
             .before = 1
           ) %>%
-          filter(date >= as.Date("2022-08-01"))
+          filter(date >= START_DATE)
         
-        members_df_PUBMED <- members_df_PUBMED %>%
+        members_df_pubmed <- members_df_pubmed %>%
           bind_rows(slctd_proc_data)
       }
     }, silent = TRUE)
@@ -99,6 +100,4 @@ for (i in 1:nrow(member_names_df))
 }
 
 ## save results in a CSV file
-write_csv(members_df_PUBMED, "data/members_df_PUBMED.csv")
-
-# * how to get an API key: https://www.ncbi.nlm.nih.gov/datasets/docs/v2/api/api-keys#:~:text=with%20NCBI%20Datasets.-,Get%20your%20API%20key,-To%20get%20your
+write_csv(members_df_pubmed, paste0("data/processed/", members_df_date, "_members_df_pubmed.csv"))

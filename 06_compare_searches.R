@@ -1,28 +1,37 @@
+# load configuration settings
+source("config.R")
+
 library(tidyverse)
 
-setwd("~/Documents/UCS/pubmed_COI_web_scraper/data/pubmed")
+setwd("data/processed")
 
 ## this script returns relevant additions or deletions to the PubMed database during our data collection interval
-## none were returned, confirming consistency across data pulls
 
-# compare publications returned during intial searches w/ those returned on 08/17/26
-# and store the differences (pubs added and pubs removed) in two separate CSV files
-data_072126 <- read_csv("members_df_PUBMED.csv")
-data_080326 <- read_csv("members_df_PUBMED_080326.csv")
-data_081326 <- read_csv("members_df_PUBMED_081326.csv")
-all_data_earlier <- bind_rows(data_072126, data_080326, data_081326) %>%
-  filter(date <= as.Date("08-01-2026"))
+# grab all PubMed results files
+pubmed_file_list <- sort(Sys.glob("*.csv"), decreasing=FALSE)
 
-data_081726_a <- read_csv("members_df_PUBMED_081726_a.csv")
-data_081726_b <- read_csv("members_df_PUBMED_081726_b.csv")
-data_081726_c <- read_csv("members_df_PUBMED_081726_c.csv")
-all_data <- bind_rows(data_081726_a, data_081726_b, data_081726_c) %>%
-  filter(date >= as.Date("08-01-2022") & date <= as.Date("08-01-2026"))
+# compare all results files to a reference,
+# compiling all additions and deletions in a new DataFrame
+reference <- read_csv(pubmed_file_list[1])
+start_date <- START_DATE
+end_date <- END_DATE
 
-data_added <- all_data %>%
-  filter(doi %in% setdiff(all_data$doi, all_data_earlier$doi))
-data_removed <- all_data_earlier %>%
-  filter(doi %in% setdiff(all_data_earlier$doi, all_data$doi))
+members_df_pubmed_deltas <- tibble()
+for(pubmed_file in pubmed_file_list[-1]){
+  
+  df <- read_csv(pubmed_file) %>%
+    filter(date >= START_DATE & date <= END_DATE)
+  
+  deletions <- anti_join(reference, df) %>%
+    mutate(status = "deletion")
+  additions <- anti_join(df, reference) %>%
+    mutate(status = "addition")
+  
+  deltas <- members_df_pubmed_deltas %>%
+    bind_rows(additions, deletions)
+}
 
-write_csv(data_added, "members_df_PUBMED_081726_added.csv")
-write_csv(data_removed, "members_df_PUBMED_081726_removed.csv")
+members_df_pubmed_deltas <- members_df_pubmed_deltas %>%
+  distinct()
+
+write_csv(members_df_pubmed_deltas, "members_df_pubmed_deltas.csv")
