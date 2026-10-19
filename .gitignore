@@ -48,5 +48,5 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# MacBook cruft
+# Code from MacBook Finder
 .DS_Store
