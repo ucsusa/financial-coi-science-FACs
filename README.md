@@ -2,7 +2,9 @@ ReadMe for PubMed Screening Step to Identify Financial COIs in Science
 FACs
 ================
 
-Last updated: 10/1/2026
+Last updated: 10/19/2026
+
+Requirements: 04_run_script_wrapper and 05_run_script require a MacBook. For scheduling scripts to run on Windows, check out [taskscheduleR](https://github.com/bnosac/taskscheduleR.git).
 
 For this project, we employed a three-step process to assess members for
 financial conflicts of interest (COI) among members of science/technical
