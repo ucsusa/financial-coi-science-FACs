@@ -3,9 +3,10 @@ ReadMe: Reviewing PubMed for Potential Financial COIs Among Federal Science Advi
 
 --------------------------------------
 
-Last updated: 11/18/2026
+Last updated: 11/30/2026
 
-**NOTE:** Two R scripts in this repository (04_run_script_wrapper and 05_run_script) require a MacBook. To schedule similar R scripts to run on Windows, see the [taskscheduleR](https://github.com/bnosac/taskscheduleR.git) R package.
+> [!NOTE] 
+> Two R scripts in this repository (04_run_script_wrapper and 05_run_script) require a MacBook. To schedule similar R scripts to run on Windows, see the [taskscheduleR](https://github.com/bnosac/taskscheduleR.git) R package.
 
 --------------------------------------
 
